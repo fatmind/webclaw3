@@ -1,8 +1,10 @@
-# webclaw3
+# webclaw3 — Browser Automation & Web Scraping for AI Agents
 
 **English** | [中文](./README.zh-CN.md)
 
 > Teach your AI agent browser tasks once — run free forever.
+
+**It runs in *your* Chrome, with *your* logins.** No fresh headless browser to re-authenticate, no passwords handed to anyone, no login wall blocking the page you need. Setup is 3 steps, about 5 minutes.
 
 Every time you ask an AI agent to do something in a browser, you pay in tokens — and the result is flaky: it works today, fails tomorrow with nothing changed. webclaw3 turns one successful exploration into a reusable **skill**, so a task you run every day stops costing you every day.
 

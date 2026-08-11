@@ -1,7 +1,7 @@
 {
   "name": "webclaw3",
   "version": "0.6.2",
-  "description": "webclaw3 L0 — Chrome 浏览器中继 + CDP 代理 + AI 浏览技能",
+  "description": "Browser automation & web scraping for AI agents — drives your own logged-in Chrome, then distills a successful run into a free, deterministic skill you can rerun daily.",
   "type": "module",
   "main": "scripts/relay.mjs",
   "bin": {
@@ -15,11 +15,20 @@
     "node": ">=22"
   },
   "keywords": [
+    "browser-automation",
+    "web-scraping",
+    "web-crawler",
+    "data-extraction",
+    "agent-skill",
+    "claude-skill",
+    "ai-agent",
+    "chrome-extension",
+    "logged-in-session",
+    "playwright-alternative",
     "chrome",
     "extension",
     "relay",
-    "cdp",
-    "browser-automation"
+    "cdp"
   ],
   "license": "MIT"
 }
