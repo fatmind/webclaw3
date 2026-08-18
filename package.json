@@ -1,6 +1,6 @@
 {
   "name": "webclaw3",
-  "version": "0.6.2",
+  "version": "2.0.0",
   "description": "Browser automation & web scraping for AI agents — drives your own logged-in Chrome, then distills a successful run into a free, deterministic skill you can rerun daily.",
   "type": "module",
   "main": "scripts/relay.mjs",

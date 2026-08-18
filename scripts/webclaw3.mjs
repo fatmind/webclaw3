@@ -298,7 +298,7 @@ function extractExtensionToDownloads(zipPath) {
 // 免去让用户手敲 npm i -g。
 function installPipelineFromDist(skillDir) {
   try {
-    const tgzPath = ensureDistFile(skillDir, /^wc3-pipeline-.*\.tgz$/, 'wc3-pipeline-0.1.0.tgz');
+    const tgzPath = ensureDistFile(skillDir, /^wc3-pipeline-.*\.tgz$/, 'wc3-pipeline-2.0.0.tgz');
     if (!tgzPath) return null;
     log('检测到生成器尚未安装，正在自动安装，请稍候…');
     // 底层执行 npm i -g <skillDir>/dist/wc3-pipeline-*.tgz（离线安装，无外部依赖）
@@ -667,11 +667,11 @@ async function cmdDoctor(opts) {
     } else {
       extInstalled = detectExtensionInstalled();
       // 扩展 zip 优先用本地 dist/ 里的（缺了自动下载兜底）；拿到后自动解压到 Downloads，好让用户找得到
-      const zipPath = ensureDistFile(skillDir, /^wc3-chrome-extension-.*\.zip$/, 'wc3-chrome-extension-0.6.0.zip');
+      const zipPath = ensureDistFile(skillDir, /^wc3-chrome-extension-.*\.zip$/, 'wc3-chrome-extension-2.0.0.zip');
       const extractedDir = zipPath ? extractExtensionToDownloads(zipPath) : null;
       const folderHint = extractedDir
         ? `扩展文件夹已给你放到「${extractedDir}」`
-        : '先下载 https://github.com/fatmind/webclaw3/blob/main/dist/wc3-chrome-extension-0.6.0.zip 并解压到一个好找的文件夹';
+        : '先下载 https://github.com/fatmind/webclaw3/blob/main/dist/wc3-chrome-extension-2.0.0.zip 并解压到一个好找的文件夹';
       const installSteps = '打开 chrome://extensions/ → 右上角打开「开发者模式」→ 点「加载已解压的扩展程序」→ 选中那个文件夹';
       if (extInstalled === false) {
         advice.push(`还没装浏览器扩展。${folderHint}，然后：${installSteps}。装完等 20 秒重跑 doctor。`);

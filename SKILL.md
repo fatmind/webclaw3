@@ -130,14 +130,23 @@ curl -s http://127.0.0.1:3459/api/status
 
 # --- Tab 操作 ---
 curl -s -X POST http://127.0.0.1:3459/api/call -d '{"op":"tab.list"}'
+curl -s -X POST http://127.0.0.1:3459/api/call -d '{"op":"tab.list","params":{"groupId":GROUP_ID}}'   # 只看某个任务组，隔离多任务
 curl -s -X POST http://127.0.0.1:3459/api/call -d '{"op":"tab.create","params":{"url":"https://example.com","active":false}}'
+curl -s -X POST http://127.0.0.1:3459/api/call -d '{"op":"tab.create","params":{"url":"https://example.com","active":false,"groupId":GROUP_ID}}'   # 建进指定任务组
 curl -s -X POST http://127.0.0.1:3459/api/call -d '{"op":"tab.setStatus","params":{"tabId":TAB_ID,"status":"running"}}'
 curl -s -X POST http://127.0.0.1:3459/api/call -d '{"op":"tab.groupInfo"}'
+curl -s -X POST http://127.0.0.1:3459/api/call -d '{"op":"tab.groupInfo","params":{"groupId":GROUP_ID}}'
 curl -s -X POST http://127.0.0.1:3459/api/call -d '{"op":"tab.close","params":{"tabId":TAB_ID}}'
 
+# --- 任务分组（多任务隔离：每个任务一个分组）---
+curl -s -X POST http://127.0.0.1:3459/api/call -d '{"op":"group.create","params":{"name":"skillhub-trending"}}'   # → {"groupId":...}
+curl -s -X POST http://127.0.0.1:3459/api/call -d '{"op":"group.list"}'
+curl -s -X POST http://127.0.0.1:3459/api/call -d '{"op":"group.setStatus","params":{"groupId":GROUP_ID,"status":"running"}}'
+curl -s -X POST http://127.0.0.1:3459/api/call -d '{"op":"group.close","params":{"groupId":GROUP_ID}}'   # 关闭该组所有 tab
+
 # --- 页面操作 ---
-# 动态 eval（核心，任意 JS 字符串）
-curl -s -X POST http://127.0.0.1:3459/api/call -d '{"op":"page.eval","params":{"tabId":TAB_ID,"code":"document.title"}}'
+# 动态 eval（核心，任意 JS 字符串）。page.* 都可带可选 groupId 做归属校验，防止误操作到别的任务的 tab
+curl -s -X POST http://127.0.0.1:3459/api/call -d '{"op":"page.eval","params":{"tabId":TAB_ID,"code":"document.title","groupId":GROUP_ID}}'
 
 # Aria tree（DOM 遍历，ref_N 寻址）
 curl -s -X POST http://127.0.0.1:3459/api/call -d '{"op":"page.ariaTree","params":{"tabId":TAB_ID,"filter":"interactive"}}'
@@ -355,6 +364,38 @@ getText 侦察          page.eval 定位           textContent 取值         �
 
 登录完成后无需重启任何东西，直接刷新页面继续。
 
+## 多任务隔离：每个任务一个 Tab 分组
+
+多个任务同时跑（主 Agent + 并行子 Agent、多个 skill 同时运行）共享同一个 Chrome 和 relay 时，**每个任务必须开自己的 Tab 分组**，从结构上隔离，避免 tabId 漂移导致误操作。
+
+**为什么**：如果所有任务共用一组 tab，`tab.list` 会返回所有任务的 tab，两个任务访问同一站点（URL 撞车）时按 URL/标题匹配就会选错 tab，对别人的页面做点击/填表/发帖。
+
+**做法（任务开始 → 结束 一套完整动作）**：
+
+```bash
+# ① 任务开始：开一个自己的分组，拿到 GROUP_ID
+curl -s -X POST http://127.0.0.1:3459/api/call -d '{"op":"group.create","params":{"name":"<任务名，如 skill 名或调研主题>"}}'
+# → {"groupId": 123, ...}
+
+# ② 任务中：所有 tab.create 都带自己的 groupId
+curl -s -X POST http://127.0.0.1:3459/api/call -d '{"op":"tab.create","params":{"url":"https://...","active":false,"groupId":123}}'
+
+# ③ 列举只限自己组（不会选到别的任务的 tab）
+curl -s -X POST http://127.0.0.1:3459/api/call -d '{"op":"tab.list","params":{"groupId":123}}'
+
+# ④ 关键操作（page.*）带 groupId 做归属校验，误传别的组直接报错而不是打错页面
+curl -s -X POST http://127.0.0.1:3459/api/call -d '{"op":"page.click","params":{"tabId":TAB_ID,"ref":"ref_3","groupId":123}}'
+
+# ⑤ 任务结束：整组关闭，不残留 tab
+curl -s -X POST http://127.0.0.1:3459/api/call -d '{"op":"group.close","params":{"groupId":123}}'
+```
+
+要点：
+- **`group.create` 每次都是全新分组**（隔离优先），调用方持有 `groupId` 并传给后续操作。
+- 任务名用 skill 名或任务主题（如 `skillhub-trending`、子 Agent 的调研主题），标签栏上按任务折叠收纳，用户一眼分清。
+- 组状态用 `group.setStatus({groupId, status})` 标记 running/completed/idle（比逐 tab 的 `tab.setStatus` 更适合多 tab 任务）。
+- 不传 `groupId` 的 `tab.create` 仍进默认 `wc3` 组，行为不变（旧 skill 兼容）。
+
 ## 并行调研：子 Agent 分治策略
 
 任务包含多个**独立**调研目标时（如同时调研 N 个项目、N 个来源），鼓励合理分治给子 Agent 并行执行，而非主 Agent 串行处理。
@@ -363,7 +404,7 @@ getText 侦察          page.eval 定位           textContent 取值         �
 - **速度**：多子 Agent 并行，总耗时约等于单个子任务时长
 - **上下文保护**：抓取内容不进入主 Agent 上下文，主 Agent 只接收摘要，节省 token
 
-**并行操作**：每个子 Agent 在当前用户浏览器实例中，自行创建所需的后台 tab（`tab.create`），自行操作，任务结束自行关闭（`tab.close`）。所有子 Agent 共享一个 Chrome、一个 Relay，通过不同 tabId 操作不同 tab，无竞态风险。
+**并行操作**：每个子 Agent 在当前用户浏览器实例中，**先 `group.create` 开一个属于自己的任务分组**，然后自行创建所需的后台 tab（`tab.create` 带上自己的 `groupId`），自行操作，任务结束**自行 `group.close` 整组关闭**。所有子 Agent 共享一个 Chrome、一个 Relay，各自关在自己的分组里，`tab.list({groupId})` 只看到自己的 tab——即使两个子 Agent 访问同一站点也不会选错 tab、误操作到对方。
 
 **子 Agent Prompt 写法：目标导向，而非步骤指令**
 - 必须在子 Agent prompt 中写 `必须加载 webclaw3 skill 并遵循指引` ，子 Agent 会自动加载 skill，无需在 prompt 中复制 skill 内容或指定路径。（注意：这里说的是 **skill 本体**无需路径；若子 Agent 要用**站点知识文件**，则需按下方 `## 站点知识` 节用绝对路径传入，二者不冲突。）
@@ -381,7 +422,7 @@ getText 侦察          page.eval 定位           textContent 取值         �
 
 ## 任务结束
 
-用 `tab.close` 关闭自己创建的 tab，必须保留用户原有的 tab 不受影响。
+任务若开了自己的分组，用 `group.close({groupId})` 整组关闭（组内所有 tab 一起关）；没开分组的场景用 `tab.close` 关闭自己创建的 tab。必须保留用户原有的 tab 不受影响。
 
 Relay 持续运行，不建议主动停止——重启后需要等扩展重新连接。
 

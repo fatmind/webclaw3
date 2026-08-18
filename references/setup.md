@@ -86,7 +86,7 @@ wc3-chrome 还没通过 Chrome 商店审核，走本地开发者模式装打包�
 3. 点「**加载已解压的扩展程序**」
 4. 选 advice 里给的那个 Downloads 文件夹（`~/Downloads/wc3-chrome-extension`）
 
-（万一 doctor 连本地 zip 都没有、也没自动解压，才回退到手动下载 https://github.com/fatmind/webclaw3/blob/main/dist/wc3-chrome-extension-0.6.0.zip 解压后再选文件夹。）
+（万一 doctor 连本地 zip 都没有、也没自动解压，才回退到手动下载 https://github.com/fatmind/webclaw3/blob/main/dist/wc3-chrome-extension-2.0.0.zip 解压后再选文件夹。）
 
 装完后重跑 doctor，第一层就绪即可探索。
 

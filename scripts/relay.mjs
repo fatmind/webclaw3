@@ -474,22 +474,32 @@ export class Relay {
   // page.eval 是核心: 传入任意 JS 字符串, 扩展里走 executeScript (受 page CSP 限制).
 
   tab = {
-    list:      ()          => this.call('tab.list'),
+    list:      (opts = {})    => this.call('tab.list', opts),
     create:    (params)    => this.call('tab.create', params),
     close:     (tabId)     => this.call('tab.close', { tabId }),
     setStatus: (tabId, status) => this.call('tab.setStatus', { tabId, status }),
-    groupInfo: ()          => this.call('tab.groupInfo'),
+    groupInfo: (opts = {}) => this.call('tab.groupInfo', opts),
+  };
+
+  // 任务分组: 每个任务一个 Chrome Tab Group, 多任务结构隔离.
+  // group.create -> { groupId }; tab.create({url, groupId}); tab.list({groupId});
+  // page.* 可带 groupId 做归属校验; 结束 group.close({groupId}).
+  group = {
+    create:    (name) => this.call('group.create', { name }),
+    close:     (groupId) => this.call('group.close', { groupId }),
+    list:      ()     => this.call('group.list'),
+    setStatus: (groupId, status) => this.call('group.setStatus', { groupId, status }),
   };
 
   page = {
-    eval:      (tabId, code) => this.call('page.eval', { tabId, code }),
+    eval:      (tabId, code, groupId) => this.call('page.eval', { tabId, code, groupId }),
     ariaTree:  (tabId, opts = {}) => this.call('page.ariaTree', { tabId, ...opts }),
     getText:   (tabId, opts = {}) => this.call('page.getText', { tabId, ...opts }),
-    fillForm:  (tabId, ref, value) => this.call('page.fillForm', { tabId, ref, value }),
-    scrollTo:  (tabId, ref) => this.call('page.scrollTo', { tabId, ref }),
+    fillForm:  (tabId, ref, value, groupId) => this.call('page.fillForm', { tabId, ref, value, groupId }),
+    scrollTo:  (tabId, ref, groupId) => this.call('page.scrollTo', { tabId, ref, groupId }),
     screenshot:(tabId) => this.call('page.screenshot', { tabId }),
     search:    (tabId, query, opts = {}) => this.call('page.search', { tabId, query, ...opts }),
-    click:     (tabId, ref) => this.call('page.click', { tabId, ref }),
+    click:     (tabId, ref, groupId) => this.call('page.click', { tabId, ref, groupId }),
     waitForElement: (tabId, selector, opts = {}) => this.call('page.waitForElement', { tabId, selector, ...opts }),
   };
 
