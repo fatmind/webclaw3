@@ -79,12 +79,12 @@ doctor 按「**先最必需、再提炼专用**」两层检查，能自动修的
 
 ## 扩展安装（用户一次性操作）
 
-wc3-chrome 还没通过 Chrome 商店审核，走本地开发者模式装打包好的 zip。它随本 skill 仓库分发在 `dist/` 下；**若导入别的 skill 平台时 dist 里的 zip 被剥离，doctor 会自动从 GitHub 下载补齐**。doctor 会**自动把扩展解压到用户 Downloads 下一个好找的文件夹**（`~/Downloads/wc3-chrome-extension`），advice 里直接给出这个文件夹路径，用户不用自己解压。引导用户：
+wc3-chrome 还没通过 Chrome 商店审核，走本地开发者模式装打包好的 zip。它随本 skill 仓库分发在 `dist/` 下；**若导入别的 skill 平台时 dist 里的 zip 被剥离，doctor 会自动从 GitHub 下载补齐**。doctor 会**自动把扩展解压到用户 Downloads 下一个好找的文件夹**（`~/Downloads/wc3-chrome-extension-2.0.0`，文件夹名带当前版本，装的是哪版一眼能分清），advice 里直接给出这个文件夹路径，用户不用自己解压。引导用户：
 
 1. 打开 `chrome://extensions/`
 2. 右上角开启「**开发者模式**」
 3. 点「**加载已解压的扩展程序**」
-4. 选 advice 里给的那个 Downloads 文件夹（`~/Downloads/wc3-chrome-extension`）
+4. 选 advice 里给的那个 Downloads 文件夹（`~/Downloads/wc3-chrome-extension-2.0.0`，文件夹名带版本号）
 
 （万一 doctor 连本地 zip 都没有、也没自动解压，才回退到手动下载 https://github.com/fatmind/webclaw3/blob/main/dist/wc3-chrome-extension-2.0.0.zip 解压后再选文件夹。）
 

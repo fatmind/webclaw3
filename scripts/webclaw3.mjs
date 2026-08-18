@@ -278,11 +278,13 @@ function ensureDistFile(skillDir, pattern, filename) {
   }
 }
 
-// 把扩展 zip 解压到用户 Downloads 下一个好找的文件夹（~/Downloads/wc3-chrome-extension），
+// 把扩展 zip 解压到用户 Downloads 下一个好找的文件夹
+// （~/Downloads/wc3-chrome-extension-<版本号>，文件夹名带当前版本，装的是哪版一眼能分清），
 // 免得小白用户去隐藏目录里找。返回解压后的文件夹绝对路径；失败返回 null。
 function extractExtensionToDownloads(zipPath) {
   try {
-    const destDir = join(homedir(), 'Downloads', 'wc3-chrome-extension');
+    const ver = /wc3-chrome-extension-(\d+\.\d+\.\d+)\.zip$/.exec(zipPath)?.[1];
+    const destDir = join(homedir(), 'Downloads', ver ? `wc3-chrome-extension-${ver}` : 'wc3-chrome-extension');
     mkdirSync(destDir, { recursive: true });
     // -o 覆盖已存在文件，-q 安静模式；zip 内 manifest.json 在根目录，直接解到 destDir
     execFileSync('unzip', ['-o', '-q', zipPath, '-d', destDir], { stdio: ['ignore', 'ignore', 'inherit'] });
