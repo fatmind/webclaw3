@@ -1,3 +1,5 @@
+
+
 # webclaw3 — Browser Automation & Web Scraping for AI Agents
 
 **English** | [中文](./README.zh-CN.md)
@@ -107,7 +109,7 @@ Details on [webclaw3.com](https://webclaw3.com).
 ## Learn more
 
 - Per-agent guides: [Claude Code](docs/claude-code.md) · [workbuddy](docs/workbuddy.md) · [qoderwork](docs/qoderwork.md)
-- How the skill itself works: [docs/webclaw3-intro.md](docs/webclaw3-intro.md)
+- How the skill itself works: [docs/webclaw3-skill-intro.md](docs/webclaw3-skill-intro.md)
 
 ## License
 
