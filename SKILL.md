@@ -128,6 +128,11 @@ curl -s http://127.0.0.1:3459/api/status
 # 通用调用格式：POST /api/call，body 为 JSON { "op": "操作名", "params": {...} }
 # 返回格式：{ "result": ... } 成功，{ "error": "..." } 失败
 
+# 【硬性要求】任何浏览器操作（tab.create / page.* / site.*）之前，必须先 group.create 建本任务分组，
+# 并把返回的 groupId 带到后续所有 tab.create 与 page.* 调用，任务结束 group.close 整组关闭。
+# 不建组的 tab 会混进共享默认组，与其他并行任务互相干扰。唯一例外：用户明确说不用分组。
+# 记不住 groupId 时用 group.list 按组名找回（组名用任务主题命名）。详见「多任务隔离」一节。
+
 # --- Tab 操作 ---
 curl -s -X POST http://127.0.0.1:3459/api/call -d '{"op":"tab.list"}'
 curl -s -X POST http://127.0.0.1:3459/api/call -d '{"op":"tab.list","params":{"groupId":GROUP_ID}}'   # 只看某个任务组，隔离多任务
@@ -394,7 +399,7 @@ curl -s -X POST http://127.0.0.1:3459/api/call -d '{"op":"group.close","params":
 - **`group.create` 每次都是全新分组**（隔离优先），调用方持有 `groupId` 并传给后续操作。
 - 任务名用 skill 名或任务主题（如 `skillhub-trending`、子 Agent 的调研主题），标签栏上按任务折叠收纳，用户一眼分清。
 - 组状态用 `group.setStatus({groupId, status})` 标记 running/completed/idle（比逐 tab 的 `tab.setStatus` 更适合多 tab 任务）。
-- 不传 `groupId` 的 `tab.create` 仍进默认 `wc3` 组，行为不变（旧 skill 兼容）。
+- **`group.create` 建组是任务开始的第一步，不是可选项**（唯一例外：用户明确说不用分组）。不传 `groupId` 进默认 `wc3` 组仅是为旧 skill 保留的兼容行为，新任务禁止依赖它。
 
 ## 并行调研：子 Agent 分治策略
 
